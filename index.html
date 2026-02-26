@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>怎么突然找不到了 - Xitoy tili</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #F39C12;
+            --bg-color: #F8F9FA;
+            --text-dark: #2C3E50;
+            --text-light: #ECF0F1;
+            --white: #FFFFFF;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            text-align: center;
+            padding: 20px 10px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            background-color: var(--white);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Flashcards */
+        .flashcard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .flashcard {
+            background-color: transparent;
+            width: 100%;
+            height: 150px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: var(--shadow);
+            border-radius: var(--border-radius);
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: var(--border-radius);
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .flashcard-front {
+            background-color: var(--white);
+            color: var(--primary);
+        }
+
+        .flashcard-front .hanzi { font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .flashcard-front .pinyin { font-size: 1rem; color: #7F8C8D; margin-top: 5px; }
+
+        .flashcard-back {
+            background-color: var(--primary);
+            color: var(--white);
+            transform: rotateY(180deg);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Audio Button */
+        .audio-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            border-radius: 50%;
+            transition: transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .audio-btn:hover {
+            transform: scale(1.2);
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        /* Dialogues */
+        .dialogue-box {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary);
+        }
+        .dialogue-title {
+            color: var(--primary);
+            border-bottom: 2px solid #EEE;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .line { margin: 10px 0; line-height: 1.6; border-bottom: 1px dashed #eee; padding-bottom: 10px; }
+        .line:last-child { border-bottom: none; }
+        .speaker { font-weight: bold; color: var(--secondary); }
+        .pinyin-line { font-size: 0.9em; color: #7f8c8d; margin-bottom: 5px; display: block; }
+        .uz-line { font-size: 0.95em; color: #27ae60; font-style: italic; display: block; }
+
+        /* Grammar */
+        .grammar-box, .culture-box {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .structure {
+            background: #E8F4F8;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1.1em;
+            color: #2980B9;
+            margin: 10px 0;
+            display: inline-block;
+        }
+        .lang-text { margin-bottom: 6px; line-height: 1.4; }
+
+        /* Quizzes */
+        .quiz-container {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        .question { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed #CCC; }
+        .question p { font-weight: bold; margin-bottom: 10px; }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 8px;
+            background: #F8F9FA;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+        .options label:hover { background: #E9ECEF; }
+        .submit-btn {
+            background-color: var(--secondary);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .result { margin-top: 15px; font-weight: bold; font-size: 1.2rem; }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #2C3E50;
+            color: #BDC3C7;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>怎么突然找不到了</h1>
+        <div class="subtitle">Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz</div>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" onclick="openTab('vocab')">Yangi so'zlar</button>
+        <button class="tab-btn" onclick="openTab('vocab-test')">生词测试</button>
+        <button class="tab-btn" onclick="openTab('texts')">Matnlar</button>
+        <button class="tab-btn" onclick="openTab('grammar')">Grammatika</button>
+        <button class="tab-btn" onclick="openTab('grammar-test')">语法测试</button>
+        <button class="tab-btn" onclick="openTab('culture')">Madaniyat</button>
+    </nav>
+
+    <main>
+        <!-- Vocabulary Tab -->
+        <section id="vocab" class="tab-content active">
+            <h2>Yangi so'zlar (O'girish uchun bosing)</h2>
+            <div class="flashcard-container" id="flashcards">
+                <!-- Javascript will populate this -->
+            </div>
+        </section>
+
+        <!-- Vocabulary Test -->
+        <section id="vocab-test" class="tab-content">
+            <h2>生词测试 (Yangi so'zlar bo'yicha test - 8 ta savol)</h2>
+            <div class="quiz-container" id="vocabQuizBox">
+            </div>
+            <button class="submit-btn" onclick="checkVocabQuiz()">Javoblarni tekshirish</button>
+            <div id="vocabResult" class="result"></div>
+        </section>
+
+        <!-- Texts Tab with Audio and Translations -->
+        <section id="texts" class="tab-content">
+            <h2>课文 (Matnlar)</h2>
+            
+            <div class="dialogue-box">
+                <h3 class="dialogue-title">1. 在客厅 (Mehmon kutish xonasida)</h3>
+                
+                <div class="line">
+                    <span class="speaker">周明:</span> 我的眼镜呢？怎么突然找不到了？你看见了吗？ 
+                    <button class="audio-btn" onclick="speak('我的眼镜呢？怎么突然找不到了？你看见了吗？')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu Míng: Wǒ de yǎnjìng ne? Zěnme tūrán zhǎo bu dào le? Nǐ kànjiàn le ma?</span>
+                    <span class="uz-line">Mening ko'zoynagim qani? Qanaqasiga birdaniga yo'qolib qoldi? Ko'rmadingizmi?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 我没看见啊。 
+                    <button class="audio-btn" onclick="speak('我没看见啊。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Wǒ méi kànjiàn a.</span>
+                    <span class="uz-line">Men ko'rmadim.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周明:</span> 我离不开眼镜，没有眼镜，我一个字也看不清楚。 
+                    <button class="audio-btn" onclick="speak('我离不开眼镜，没有眼镜，我一个字也看不清楚。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu Míng: Wǒ lí bu kāi yǎnjìng, méiyǒu yǎnjìng, wǒ yí ge zì yě kàn bu qīngchu.</span>
+                    <span class="uz-line">Men ko'zaynaksiz turolmayman, ko'zaynaksiz bitta ham harfni aniq ko'ra olmayman.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 你去房间找找，是不是刚才放在桌子上了？ 
+                    <button class="audio-btn" onclick="speak('你去房间找找，是不是刚才放在桌子上了？')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Nǐ qù fángjiān zhǎozhao, shì bu shì gāngcái fàng zài zhuōzi shang le?</span>
+                    <span class="uz-line">Xonaga borib qidiring, boya stol ustiga qo'ymaganmidingiz?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周明:</span> 我怎么看得到啊？你快过来帮忙啊。 
+                    <button class="audio-btn" onclick="speak('我怎么看得到啊？你快过来帮忙啊。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu Míng: Wǒ zěnme kàn de dào a? Nǐ kuài guòlai bāng máng a.</span>
+                    <span class="uz-line">Men qanday ko'ra olardim? Tezroq kelib yordam bering.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 好吧，我帮你去找找。 
+                    <button class="audio-btn" onclick="speak('好吧，我帮你去找找。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Hǎo ba, wǒ bāng nǐ qù zhǎozhao.</span>
+                    <span class="uz-line">Xo'p, qidirishga yordam beraman.</span>
+                </div>
+            </div>
+
+            <div class="dialogue-box">
+                <h3 class="dialogue-title">2. 在打电话 (Telefonda)</h3>
+                
+                <div class="line">
+                    <span class="speaker">同学:</span> 今天的作业你做完了吗？ 
+                    <button class="audio-btn" onclick="speak('今天的作业你做完了吗？')">🔊</button><br>
+                    <span class="pinyin-line">Tóngxué: Jīntiān de zuòyè nǐ zuòwán le ma?</span>
+                    <span class="uz-line">Bugungi uy vazifasini qilib bo'ldingizmi?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">儿子:</span> 刚做完，你呢？ 
+                    <button class="audio-btn" onclick="speak('刚做完，你呢？')">🔊</button><br>
+                    <span class="pinyin-line">Érzi: Gāng zuòwán, nǐ ne?</span>
+                    <span class="uz-line">Hozirgina tugatdim, siz-chi?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">同学:</span> 今天这些题特别难，我看不懂，不会做，你能帮我吗？ 
+                    <button class="audio-btn" onclick="speak('今天这些题特别难，我看不懂，不会做，你能帮我吗？')">🔊</button><br>
+                    <span class="pinyin-line">Tóngxué: Jīntiān zhèxiē tí tèbié nán, wǒ kàn bu dǒng, bú huì zuò, nǐ néng bāng wǒ ma?</span>
+                    <span class="uz-line">Bugungi mashqlar o'ta qiyin ekan, men tushunmadim, qila olmayapman, menga yordam bera olasizmi?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">儿子:</span> 电话里讲不明白，你来我家吧，我给你讲讲。 
+                    <button class="audio-btn" onclick="speak('电话里讲不明白，你来我家吧，我给你讲讲。')">🔊</button><br>
+                    <span class="pinyin-line">Érzi: Diànhuà li jiǎng bu míngbai, nǐ lái wǒ jiā ba, wǒ gěi nǐ jiǎngjiang.</span>
+                    <span class="uz-line">Telefonda tushuntirib bo'lmaydi, biznikiga keling, men o'zim tushuntiraman.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">同学:</span> 好啊，我锻炼完了就过去。 
+                    <button class="audio-btn" onclick="speak('好啊，我锻炼完了就过去。')">🔊</button><br>
+                    <span class="pinyin-line">Tóngxué: Hǎo a, wǒ duànliàn wán le jiù guòqu.</span>
+                    <span class="uz-line">Yaxshi, mashq qilib bo'lib o'taman.</span>
+                </div>
+            </div>
+
+            <div class="dialogue-box">
+                <h3 class="dialogue-title">3. 在休息室 (Dam olish xonasida)</h3>
+                
+                <div class="line">
+                    <span class="speaker">同事:</span> 你怎么有点儿不高兴？ 
+                    <button class="audio-btn" onclick="speak('你怎么有点儿不高兴？')">🔊</button><br>
+                    <span class="pinyin-line">Tóngshì: Nǐ zěnme yǒudiǎnr bù gāoxìng?</span>
+                    <span class="uz-line">Nega biroz xafaga o'xshaysiz?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">小刚:</span> 我想请小丽吃饭，但是找不到好饭馆。 
+                    <button class="audio-btn" onclick="speak('我想请小丽吃饭，但是找不到好饭馆。')">🔊</button><br>
+                    <span class="pinyin-line">Xiǎogāng: Wǒ xiǎng qǐng Xiǎolì chī fàn, dànshì zhǎo bu dào hǎo fànguǎn.</span>
+                    <span class="uz-line">Men Xiaolini ovqatlanishga taklif qilmoqchi edim, lekin yaxshi oshxona topa olmayapman.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">同事:</span> 那你请她听音乐会吧，她喜欢听音乐。 
+                    <button class="audio-btn" onclick="speak('那你请她听音乐会吧，她喜欢听音乐。')">🔊</button><br>
+                    <span class="pinyin-line">Tóngshì: Nà nǐ qǐng tā tīng yīnyuèhuì ba, tā xǐhuan tīng yīnyuè.</span>
+                    <span class="uz-line">Unda uni konsertga taklif qiling, u musiqa tinglashni yaxshi ko'radi.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">小刚:</span> 音乐会人太多，买不到票。 
+                    <button class="audio-btn" onclick="speak('音乐会人太多，买不到票。')">🔊</button><br>
+                    <span class="pinyin-line">Xiǎogāng: Yīnyuèhuì rén tài duō, mǎi bu dào piào.</span>
+                    <span class="uz-line">Konsertda odam juda ko'p, chipta sotib olib bo'lmaydi.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">同事:</span> 那去公园走走，聊聊天儿吧。 
+                    <button class="audio-btn" onclick="speak('那去公园走走，聊聊天儿吧。')">🔊</button><br>
+                    <span class="pinyin-line">Tóngshì: Nà qù gōngyuán zǒuzou, liáoliao tiānr ba.</span>
+                    <span class="uz-line">Unda xiyobonga borib sayr qilinglar, suhbatlashinglar.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">小刚:</span> 公园太大，多累啊。 
+                    <button class="audio-btn" onclick="speak('公园太大，多累啊。')">🔊</button><br>
+                    <span class="pinyin-line">Xiǎogāng: Gōngyuán tài dà, duō lèi a.</span>
+                    <span class="uz-line">Xiyobon juda katta, juda charchatadi-ku.</span>
+                </div>
+            </div>
+
+            <div class="dialogue-box">
+                <h3 class="dialogue-title">4. 在客厅 (Mehmon kutish xonasida)</h3>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 你怎么还喝咖啡？ 
+                    <button class="audio-btn" onclick="speak('你怎么还喝咖啡？')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Nǐ zěnme hái hē kāfēi?</span>
+                    <span class="uz-line">Nega hali ham qahva ichyapsiz?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周明:</span> 怎么了？ 
+                    <button class="audio-btn" onclick="speak('怎么了？')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu Míng: Zěnme le?</span>
+                    <span class="uz-line">Nima bo'ldi?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 你不是说晚上睡不着觉吗？ 
+                    <button class="audio-btn" onclick="speak('你不是说晚上睡不着觉吗？')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Nǐ bú shì shuō wǎnshang shuì bu zháo jiào ma?</span>
+                    <span class="uz-line">Kechasi uxlay olmayapman demaganmidingiz?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周明:</span> 没事，我只喝一杯。 
+                    <button class="audio-btn" onclick="speak('没事，我只喝一杯。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu Míng: Méi shì, wǒ zhǐ hē yì bēi.</span>
+                    <span class="uz-line">Hech narsa qilmaydi, faqat bir piyola ichaman.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 你还是喝杯牛奶吧，可以睡得更好些。 
+                    <button class="audio-btn" onclick="speak('你还是喝杯牛奶吧，可以睡得更好些。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Nǐ háishi hē bēi niúnǎi ba, kěyǐ shuì de gèng hǎo xiē.</span>
+                    <span class="uz-line">Yaxshisi bir stakan sut iching, yaxshiroq uxlaysiz.</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周明:</span> 好吧，牛奶呢？ 
+                    <button class="audio-btn" onclick="speak('好吧，牛奶呢？')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu Míng: Hǎo ba, niúnǎi ne?</span>
+                    <span class="uz-line">Mayli, sut qani?</span>
+                </div>
+                
+                <div class="line">
+                    <span class="speaker">周太太:</span> 还没买呢。 
+                    <button class="audio-btn" onclick="speak('还没买呢。')">🔊</button><br>
+                    <span class="pinyin-line">Zhōu tàitai: Hái méi mǎi ne.</span>
+                    <span class="uz-line">Hali sotib olmadim.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grammar Tab with Multi-language Support -->
+        <section id="grammar" class="tab-content">
+            <h2>Grammatika 解析</h2>
+            
+            <div class="grammar-box">
+                <h3>1. 可能补语 (Imkon to'ldiruvchisi)</h3>
+                <div class="lang-text">🇺🇿 Xitoy tilida imkon to'ldiruvchisi biror natija yoki maqsadga erishish imkoni bor-yo'qligini ifodalaydi.</div>
+                <div class="lang-text">🇷🇺 В китайском языке комплемент возможности выражает возможность или невозможность достижения определенного результата или цели.</div>
+                <div class="lang-text">🇬🇧 In Chinese, the complement of possibility expresses whether or not a certain result or goal can be achieved.</div>
+                <br>
+                <div class="structure">Tasdiq shakli: Fe'l + 得 + imkon to'ldiruvchisi</div><br>
+                <div class="structure">Inkor shakli: Fe'l + 不 + imkon to'ldiruvchisi</div>
+                <ul>
+                    <li>我<strong>看得清楚</strong>那个汉字。(Men u iyeroglifni aniq ko'ra olyapman.)</li>
+                    <li>楼太高了，我<strong>上不去</strong>。(Bino juda baland, men chiqa olmayman.)</li>
+                    <li>我<strong>找不到</strong>好饭馆。(Men yaxshi oshxona topa olmayapman.)</li>
+                </ul>
+            </div>
+
+            <div class="grammar-box">
+                <h3>2. “呢” 询问处所 (Joyni so'rash)</h3>
+                <div class="lang-text">🇺🇿 Biror shaxs yoki narsa-buyumning joylashgan joyini so'rash uchun ishlatiladi.</div>
+                <div class="lang-text">🇷🇺 Используется для того, чтобы спросить о местонахождении человека или предмета.</div>
+                <div class="lang-text">🇬🇧 Used to ask about the location of a person or a thing.</div>
+                <br>
+                <div class="structure">Ot + 呢？</div>
+                <ul>
+                    <li>我的眼镜<strong>呢</strong>？ (Mening ko'zoynagim qayerda?)</li>
+                    <li>你的书<strong>呢</strong>？放在哪儿了？ (Kitobing qayerda? Qayerga qo'yding?)</li>
+                </ul>
+            </div>
+
+            <div class="grammar-box">
+                <h3>3. “刚” 和 “刚才” (“刚” va “刚才” farqi)</h3>
+                <div class="lang-text">🇺🇿 Ikkalasi ham harakat yaqinda sodir bo'lganini bildiradi, ammo grammatik jihatdan farq qiladi.</div>
+                <div class="lang-text">🇷🇺 Оба слова указывают на то, что действие произошло недавно, но они отличаются грамматически.</div>
+                <div class="lang-text">🇬🇧 Both indicate that an action happened recently, but they differ grammatically.</div>
+                
+                <ul style="margin-top: 15px;">
+                    <li><strong>刚 (Ravish):</strong> <br>
+                        🇺🇿 Faqat fe'ldan oldin keladi.<br>
+                        🇷🇺 Ставится только перед глаголом.<br>
+                        🇬🇧 Placed only before the verb.
+                    </li>
+                    <li style="margin-top: 10px;"><strong>刚才 (Ot):</strong> <br>
+                        🇺🇿 Gap boshida ham, fe'ldan oldin ham kelishi mumkin.<br>
+                        🇷🇺 Может стоять как в начале предложения, так и перед глаголом.<br>
+                        🇬🇧 Can be placed at the beginning of the sentence or before the verb.
+                    </li>
+                </ul>
+                <div class="structure">刚才 + Ot / Ot + 刚才 + Fe'l ...</div><br>
+                <div class="structure">Ot + 刚 + Fe'l ...</div>
+                <ul>
+                    <li>爸爸<strong>刚才</strong>出去了。 (Dadam hozirgina chiqib ketdi.)</li>
+                    <li>儿子<strong>刚</strong>做完作业。 (O'g'lim vazifasini endigina tugatdi.)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Grammar Test Tab -->
+        <section id="grammar-test" class="tab-content">
+            <h2>语法测试 (Grammatika Testi - 7 ta savol)</h2>
+            <div class="quiz-container" id="grammarQuizBox">
+            </div>
+            <button class="submit-btn" onclick="checkGrammarQuiz()">Javoblarni tekshirish</button>
+            <div id="grammarResult" class="result"></div>
+        </section>
+
+        <section id="culture" class="tab-content">
+            <h2>Madaniyat (Culture)</h2>
+            <div class="culture-box">
+                <h3>关于“请客” (Mehmon qilish haqida)</h3>
+                <p>请客的概念，是对方要付钱的意思。</p>
+                <p>乌兹别克语有一个词 <strong>eriyman</strong> 和这个意思相近。</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        HSK 3 Standard Course - Lesson 6<br>
+        © 2026 Dilfuza Kāng lǎo shī (telegram@diffila)
+    </footer>
+
+    <script>
+        // Web Speech API for Text-to-Speech
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Cancel any ongoing speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN'; // Set language to Chinese
+                utterance.rate = 0.9; // Slightly slower for clear learning
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Kechirasiz, brauzeringiz ovozli o'qish funksiyasini qo'llab-quvvatlamaydi.");
+            }
+        }
+
+        // Tab Navigation
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Vocabulary Data
+        const vocabData = [
+            { hanzi: '眼镜', pinyin: 'yǎnjìng', uz: 'ko\'zoynak' },
+            { hanzi: '突然', pinyin: 'tūrán', uz: 'to\'satdan' },
+            { hanzi: '离开', pinyin: 'lí kāi', uz: 'tark etmoq' },
+            { hanzi: '清楚', pinyin: 'qīngchu', uz: 'aniq-tiniq' },
+            { hanzi: '刚才', pinyin: 'gāngcái', uz: 'hozirgina' },
+            { hanzi: '帮忙', pinyin: 'bāng máng', uz: 'yordam bermoq' },
+            { hanzi: '特别', pinyin: 'tèbié', uz: 'o\'ta, juda' },
+            { hanzi: '讲', pinyin: 'jiǎng', uz: 'tushuntirmoq' },
+            { hanzi: '明白', pinyin: 'míngbai', uz: 'tushunarli' },
+            { hanzi: '锻炼', pinyin: 'duànliàn', uz: 'mashq qilmoq' },
+            { hanzi: '音乐', pinyin: 'yīnyuè', uz: 'musiqa' },
+            { hanzi: '公园', pinyin: 'gōngyuán', uz: 'xiyobon' },
+            { hanzi: '聊天(儿)', pinyin: 'liáo tiān(r)', uz: 'suhbatlashmoq' },
+            { hanzi: '睡着', pinyin: 'shuì zháo', uz: 'uxlamoq' },
+            { hanzi: '更', pinyin: 'gèng', uz: 'yana ham' }
+        ];
+
+        // Generate Flashcards with Audio Button
+        const flashcardsContainer = document.getElementById('flashcards');
+        vocabData.forEach(word => {
+            const card = document.createElement('div');
+            card.className = 'flashcard';
+            card.innerHTML = `
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <div class="hanzi">
+                            ${word.hanzi} 
+                            <button class="audio-btn" onclick="speak('${word.hanzi}'); event.stopPropagation();" title="Tinglash">🔊</button>
+                        </div>
+                        <div class="pinyin">${word.pinyin}</div>
+                    </div>
+                    <div class="flashcard-back">
+                        ${word.uz}
+                    </div>
+                </div>
+            `;
+            // Flip logic
+            card.onclick = () => card.classList.toggle('flipped');
+            flashcardsContainer.appendChild(card);
+        });
+
+        // Quiz Data
+        const vocabQuiz = [
+            { q: "1. 'ko'zoynak' so'zining xitoycha tarjimasi qaysi?", opts: ["眼睛 (yǎnjing)", "眼镜 (yǎnjìng)", "明白 (míngbai)"], ans: 1 },
+            { q: "2. 'to'satdan' so'zi qanday aytiladi?", opts: ["突然 (tūrán)", "特别 (tèbié)", "刚才 (gāngcái)"], ans: 0 },
+            { q: "3. '帮忙' (bāng máng) so'zining ma'nosi nima?", opts: ["Tark etmoq", "Yordam bermoq", "Mashq qilmoq"], ans: 1 },
+            { q: "4. 'qīngchu' pinyinida yozilgan so'zning ma'nosi nima?", opts: ["Aniq-tiniq", "Tushunarli", "Yana ham"], ans: 0 },
+            { q: "5. 'tushuntirmoq' qaysi so'z?", opts: ["讲 (jiǎng)", "听 (tīng)", "做 (zuò)"], ans: 0 },
+            { q: "6. '锻炼' so'zining o'zbekcha tarjimasi qanday?", opts: ["Suhbatlashmoq", "Uxlamoq", "Mashq qilmoq"], ans: 2 },
+            { q: "7. 'shuì zháo' so'zining xitoycha yozilishi qaysi?", opts: ["离开", "睡着", "刚才"], ans: 1 },
+            { q: "8. 'yana ham' ma'nosini qaysi so'z bildiradi?", opts: ["更 (gèng)", "特别 (tèbié)", "突然 (tūrán)"], ans: 0 }
+        ];
+
+        const grammarQuiz = [
+            { q: "9. Gapni yakunlang: 我看___清楚那个汉字。", opts: ["得", "不", "呢"], ans: 0 },
+            { q: "10. Inkor shaklini tanlang: 电话里讲___明白。", opts: ["得", "不", "比"], ans: 1 },
+            { q: "11. Joyni so'rash uchun qaysi yuklama ishlatiladi: 你的手机___？", opts: ["吗", "呢", "的"], ans: 1 },
+            { q: "12. To'g'ri so'zni tanlang: 爸爸___出去了。", opts: ["刚才", "刚", "更"], ans: 0 },
+            { q: "13. Imkon to'ldiruvchisi tasdiq shakli strukturasi qanday?", opts: ["Fe'l + 不 + imkon to'ldiruvchisi", "Ot + 得", "Fe'l + 得 + imkon to'ldiruvchisi"], ans: 2 },
+            { q: "14. '刚' qaysi so'z turkumiga mansub?", opts: ["Ot", "Ravish", "Fe'l"], ans: 1 },
+            { q: "15. To'g'ri so'zni tanlang: 儿子___做完作业，真累啊！", opts: ["刚", "刚才", "突然"], ans: 0 }
+        ];
+
+        // Generate Quizzes
+        function renderQuiz(quizArray, containerId, groupName) {
+            const container = document.getElementById(containerId);
+            let html = '';
+            quizArray.forEach((q, i) => {
+                html += `<div class="question"><p>${q.q}</p><div class="options">`;
+                q.opts.forEach((opt, j) => {
+                    html += `<label><input type="radio" name="${groupName}_${i}" value="${j}"> ${opt}</label>`;
+                });
+                html += `</div></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        renderQuiz(vocabQuiz, 'vocabQuizBox', 'vq');
+        renderQuiz(grammarQuiz, 'grammarQuizBox', 'gq');
+
+        // Check Quiz Results
+        function checkQuiz(quizArray, groupName, resultId) {
+            let score = 0;
+            quizArray.forEach((q, i) => {
+                const selected = document.querySelector(`input[name="${groupName}_${i}"]:checked`);
+                if (selected && parseInt(selected.value) === q.ans) {
+                    score++;
+                }
+            });
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = `Siz ${quizArray.length} ta savoldan ${score} tasiga to'g'ri javob berdingiz!`;
+            resultDiv.style.color = score === quizArray.length ? "green" : "var(--secondary)";
+        }
+
+        window.checkVocabQuiz = () => checkQuiz(vocabQuiz, 'vq', 'vocabResult');
+        window.checkGrammarQuiz = () => checkQuiz(grammarQuiz, 'gq', 'grammarResult');
+    </script>
+</body>
+</html>
